@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>مشروع الألكانات</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(135deg, #0f2027, #2c5364);
+    color: white;
+    text-align: center;
+    direction: rtl;
+}
+
+.container {
+    background: white;
+    color: black;
+    width: 420px;
+    margin: 40px auto;
+    padding: 20px;
+    border-radius: 15px;
+}
+
+button {
+    width: 100%;
+    margin: 5px 0;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    background: #2c5364;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #203a43;
+}
+
+#workspace {
+    background: #eee;
+    padding: 10px;
+    margin: 10px;
+    border-radius: 10px;
+    font-family: monospace;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container" id="game">
+
+<h2>🎮 لعبة الألكانات</h2>
+<button onclick="startQuiz()">ابدأ الأسئلة</button>
+<button onclick="startBuild()">لعبة التكوين</button>
+
+</div>
+
+<script>
+
+// ================== خلط ==================
+function shuffle(arr){
+for(let i=arr.length-1;i>0;i--){
+let j=Math.floor(Math.random()*(i+1));
+[arr[i],arr[j]]=[arr[j],arr[i]];
+}
+}
+
+// ================== لعبة الأسئلة ==================
+let questions = [
+{q:"CH4؟",o:["الميثان","الإيثان","البروبان"],c:"الميثان"},
+{q:"C2H6؟",o:["الميثان","الإيثان","البروبان"],c:"الإيثان"},
+{q:"C3H8؟",o:["البروبان","البيوتان","الإيثان"],c:"البروبان"},
+{q:"C4H10؟",o:["البنتان","البيوتان","الهكسان"],c:"البيوتان"},
+{q:"الصيغة العامة؟",o:["CnH2n","CnH2n+2","CnH2n-2"],c:"CnH2n+2"},
+{q:"نوع الروابط؟",o:["مزدوجة","أحادية","ثلاثية"],c:"أحادية"},
+{q:"هل هي مشبعة؟",o:["نعم","لا","أحياناً"],c:"نعم"}
+];
+
+let qi=0,score=0,currentOptions=[];
+
+function startQuiz(){
+shuffle(questions);
+qi=0;score=0;
+loadQ();
+}
+
+function loadQ(){
+let q=questions[qi];
+currentOptions=[...q.o];
+shuffle(currentOptions);
+
+game.innerHTML=`
+<h3>${q.q}</h3>
+${currentOptions.map((x,i)=>`<button onclick="ans(${i})">${x}</button>`).join("")}
+<p>النقاط: ${score}</p>
+`;
+}
+
+function ans(i){
+if(currentOptions[i]===questions[qi].c){score++;}
+else{score--;}
+qi++;
+if(qi<questions.length){loadQ();}
+else{end();}
+}
+
+// ================== لعبة التكوين ==================
+let tasks=[
+{name:"الميثان",ans:"C"},
+{name:"الإيثان",ans:"C-C"},
+{name:"البروبان",ans:"C-C-C"},
+{name:"البيوتان",ans:"C-C-C-C"}
+];
+
+let ti=0,current="";
+
+function startBuild(){
+ti=0;
+nextTask();
+}
+
+function nextTask(){
+current="";
+game.innerHTML=`
+<h3>كوّن: ${tasks[ti].name}</h3>
+<div id="workspace"></div>
+<button onclick="addC()">➕ C</button>
+<button onclick="removeC()">❌ حذف</button>
+<button onclick="checkBuild()">✔️ تحقق</button>
+<p>النقاط: ${score}</p>
+`;
+}
+
+function addC(){
+current = current ? current+"-C" : "C";
+workspace.innerHTML=current;
+}
+
+function removeC(){
+let p=current.split("-");
+p.pop();
+current=p.join("-");
+workspace.innerHTML=current;
+}
+
+function checkBuild(){
+if(current===tasks[ti].ans){score++;}
+else{score--;}
+
+ti++;
+if(ti<tasks.length){nextTask();}
+else{end();}
+}
+
+// ================== النهاية ==================
+function end(){
+let grade = score>5 ? "🏆 ممتاز" : score>2 ? "👍 جيد" : "💀 حاول مرة ثانية";
+
+game.innerHTML=`
+<h2>انتهت اللعبة</h2>
+<p>درجتك: ${score}</p>
+<p>${grade}</p>
+<button onclick="location.reload()">🔄 إعادة</button>
+`;
+}
+
+</script>
+
+</body>
+</html>
